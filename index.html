@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>リアル・マーモット</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes bounce-custom {
+            0%, 100% { transform: translateY(0) scale(0.9, 1.2); }
+            50% { transform: translateY(-30px) scale(1, 1); }
+        }
+        .animate-scream-bounce {
+            animation: bounce-custom 0.5s infinite;
+        }
+        .marmot-transition {
+            transition: all 0.7s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-[#E8F5E9] font-sans text-slate-800 min-h-screen flex flex-col items-center p-4">
+
+    <div id="app" class="w-full max-w-md flex flex-col items-center">
+        <!-- Header -->
+        <header class="w-full flex justify-between items-center mb-6 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-[#C8E6C9]">
+            <div class="flex items-center gap-3">
+                <div class="bg-[#5D4037] p-2 rounded-2xl shadow-lg">
+                    <i class="fas fa-shoe-prints text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-[#3E2723] leading-none">リアル・マーモット</h1>
+                    <p id="status-text" class="text-[10px] text-[#795548] font-bold uppercase tracking-widest mt-1">Status: Observing</p>
+                </div>
+            </div>
+            <div class="bg-[#795548] text-white px-4 py-1 rounded-2xl flex flex-col items-center">
+                <span class="text-[8px] font-black uppercase">Lv</span>
+                <span id="level-display" class="text-xl font-black leading-none">1</span>
+            </div>
+        </header>
+
+        <!-- Main Display Area -->
+        <div class="relative w-full h-[420px] bg-gradient-to-b from-[#81D4FA] to-[#B3E5FC] rounded-[3rem] shadow-xl overflow-hidden flex items-end justify-center mb-6 border-4 border-white">
+            <!-- Background Grassland -->
+            <div class="absolute bottom-0 w-full h-32 bg-[#AED581]"></div>
+            <div class="absolute bottom-4 w-full h-16 bg-[#8BC34A] rounded-full blur-xl opacity-50"></div>
+            
+            <!-- Scream Bubble -->
+            <div id="scream-bubble" class="absolute top-12 left-1/2 -translate-x-1/2 z-30 hidden">
+                <div class="bg-white px-10 py-5 rounded-full shadow-2xl border-4 border-[#5D4037] flex items-center gap-2">
+                    <span class="text-4xl font-black text-[#3E2723] italic tracking-tighter">AAAAAH!!</span>
+                    <i id="loading-spinner" class="fas fa-spinner fa-spin text-[#5D4037] text-2xl hidden"></i>
+                </div>
+            </div>
+
+            <!-- Marmot -->
+            <div id="marmot-container" class="relative marmot-transition cursor-pointer mb-4" style="transform-origin: bottom center;">
+                <svg width="260" height="320" viewBox="0 0 260 320">
+                    <defs>
+                        <linearGradient id="furGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#8D6E63" />
+                            <stop offset="50%" stop-color="#A1887F" />
+                            <stop offset="100%" stop-color="#D7CCC8" />
+                        </linearGradient>
+                        <radialGradient id="bellyGradient" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#EFEBE9" />
+                            <stop offset="100%" stop-color="#D7CCC8" />
+                        </radialGradient>
+                    </defs>
+
+                    <!-- Shadow -->
+                    <ellipse cx="130" cy="310" rx="80" ry="10" fill="#33691E" opacity="0.3" />
+
+                    <!-- Body -->
+                    <path d="M130 30 C 80 30, 65 80, 60 150 C 55 230, 70 300, 130 305 C 190 305, 205 230, 200 150 C 195 80, 180 30, 130 30" fill="url(#furGradient)" stroke="#4E342E" stroke-width="2" />
+
+                    <!-- Belly Patch -->
+                    <ellipse cx="130" cy="200" rx="55" ry="85" fill="url(#bellyGradient)" opacity="0.6" />
+
+                    <!-- Eyes -->
+                    <circle cx="105" cy="85" r="5" fill="#1A1A1A" />
+                    <circle cx="155" cy="85" r="5" fill="#1A1A1A" />
+                    <circle cx="107" cy="83" r="1.5" fill="white" opacity="0.6" />
+                    <circle cx="157" cy="83" r="1.5" fill="white" opacity="0.6" />
+
+                    <!-- Muzzle -->
+                    <g transform="translate(130, 110)">
+                        <path d="M-12 -5 Q 0 -15, 12 -5 Q 12 10, 0 12 Q -12 10, -12 -5" fill="#212121" />
+                        <path d="M-15 15 Q 0 25, 15 15" fill="none" stroke="#3E2723" stroke-width="2" stroke-linecap="round" />
+                    </g>
+
+                    <!-- Arms -->
+                    <g stroke="#3E2723" stroke-width="3" fill="none" stroke-linecap="round">
+                        <path d="M85 160 Q 95 210, 105 220" />
+                        <path d="M175 160 Q 165 210, 155 220" />
+                    </g>
+
+                    <!-- Feet -->
+                    <g fill="#4E342E">
+                        <path d="M90 305 Q 90 315, 110 315 L 110 300 Z" />
+                        <path d="M170 305 Q 170 315, 150 315 L 150 300 Z" />
+                    </g>
+
+                    <!-- Open Mouth (Initially Hidden) -->
+                    <ellipse id="marmot-mouth" cx="130" cy="140" rx="12" ry="18" fill="#000" class="hidden" />
+                </svg>
+                
+                <!-- Item: Hat -->
+                <div id="hat-item" class="absolute -top-4 left-1/2 -translate-x-1/2 text-5xl drop-shadow-md hidden">🤠</div>
+            </div>
+        </div>
+
+        <!-- Progress Card -->
+        <div class="w-full bg-white rounded-[2.5rem] shadow-md p-6 mb-6 border-b-4 border-[#D7CCC8]">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-trophy text-[#FBC02D]"></i>
+                    <span id="steps-display" class="text-2xl font-black text-[#3E2723] tracking-tighter">0 歩</span>
+                </div>
+                <div id="target-display" class="text-[10px] font-black text-[#A1887F]">NEXT GOAL: 5,000</div>
+            </div>
+            
+            <div class="relative w-full h-4 bg-[#F5F5F5] rounded-full mb-4 overflow-hidden shadow-inner">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-[#8D6E63] to-[#5D4037] transition-all duration-1000 ease-out" style="width: 0%"></div>
+            </div>
+
+            <div class="bg-[#F9FBE7] p-4 rounded-2xl flex items-start gap-3 border border-[#DCEDC8]">
+                <i class="fas fa-sparkles text-[#689F38] mt-1"></i>
+                <p id="action-text" class="text-xs text-[#33691E] font-bold italic leading-relaxed">
+                    高原を散策してマーモットの成長を見守りましょう。
+                </p>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="w-full grid grid-cols-2 gap-4 mb-8">
+            <button onclick="addSteps(500)" class="bg-white hover:bg-[#F5F5F5] text-[#5D4037] font-black py-4 rounded-2xl border-b-4 border-[#D7CCC8] active:border-b-0 active:translate-y-1 transition-all">
+                +500歩
+            </button>
+            <button onclick="addSteps(2000)" class="bg-[#5D4037] hover:bg-[#4E342E] text-white font-black py-4 rounded-2xl border-b-4 border-[#2D1B17] active:border-b-0 active:translate-y-1 transition-all shadow-lg">
+                +2000歩
+            </button>
+        </div>
+
+        <!-- Inventory / Scream Button -->
+        <div class="w-full bg-white/40 p-5 rounded-[2rem] border-2 border-dashed border-[#BDBDBD]">
+            <h2 class="text-[10px] font-black text-[#757575] uppercase tracking-[0.3em] mb-4 text-center">Environment Items</h2>
+            <div id="inventory-list" class="flex gap-4 justify-center">
+                <span id="no-items" class="text-[10px] text-gray-400 font-bold italic">歩いて報酬をアンロック...</span>
+                <!-- Items will be injected here -->
+            </div>
+            <div class="flex justify-center mt-4">
+                <button id="scream-btn" onclick="handleScream()" class="hidden p-3 rounded-2xl shadow-lg flex flex-col items-center gap-1 w-24 transition-all bg-[#FF5252] hover:bg-red-600 animate-bounce">
+                    <i id="scream-btn-icon" class="fas fa-volume-up text-white"></i>
+                    <span id="scream-btn-text" class="text-[9px] font-black uppercase text-white">SCREAM</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- App State ---
+        let steps = 0;
+        let targetSteps = 5000;
+        let level = 1;
+        let items = [];
+        let isPlayingSound = false;
+        const apiKey = ""; // Runtime provides the key
+
+        // --- DOM Elements ---
+        const stepsDisplay = document.getElementById('steps-display');
+        const targetDisplay = document.getElementById('target-display');
+        const levelDisplay = document.getElementById('level-display');
+        const progressBar = document.getElementById('progress-bar');
+        const actionText = document.getElementById('action-text');
+        const statusText = document.getElementById('status-text');
+        const marmotContainer = document.getElementById('marmot-container');
+        const marmotMouth = document.getElementById('marmot-mouth');
+        const screamBubble = document.getElementById('scream-bubble');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const screamBtn = document.getElementById('scream-btn');
+        const screamBtnText = document.getElementById('scream-btn-text');
+        const screamBtnIcon = document.getElementById('scream-btn-icon');
+        const inventoryList = document.getElementById('inventory-list');
+        const noItemsText = document.getElementById('no-items');
+        const hatItem = document.getElementById('hat-item');
+
+        // --- Functions ---
+        function updateUI() {
+            stepsDisplay.innerText = `${steps.toLocaleString()} 歩`;
+            const progress = Math.min((steps / targetSteps) * 100, 100);
+            progressBar.style.width = `${progress}%`;
+            
+            // Leveling
+            const newLevel = Math.floor(steps / 3000) + 1;
+            if (newLevel > level) {
+                level = newLevel;
+                levelDisplay.innerText = level;
+                checkRewards(level);
+            }
+
+            // Goal check
+            if (steps >= targetSteps) {
+                screamBtn.classList.remove('hidden');
+                statusText.innerText = 'Status: Wild Scream Ready';
+            } else {
+                screamBtn.classList.add('hidden');
+                statusText.innerText = 'Status: Observing';
+            }
+        }
+
+        function addSteps(amount) {
+            steps += amount;
+            actionText.innerText = `${amount}歩あるいて、野生のマーモットがたくましくなりました！`;
+            updateUI();
+        }
+
+        function checkRewards(lvl) {
+            const rewards = [
+                { id: 'seeds', name: '高原の草', icon: 'fa-leaf', minLvl: 2 },
+                { id: 'hat', name: '探検帽', icon: 'fa-hat-cowboy', minLvl: 3 },
+                { id: 'ribbon', name: '首輪', icon: 'fa-heart', minLvl: 5 },
+            ];
+
+            const newUnlock = rewards.find(r => r.minLvl === lvl);
+            if (newUnlock && !items.find(i => i.id === newUnlock.id)) {
+                items.push(newUnlock);
+                renderItems();
+                actionText.innerText = `レベルアップ！「${newUnlock.name}」を見つけた！`;
+                if (newUnlock.id === 'hat') hatItem.classList.remove('hidden');
+            }
+        }
+
+        function renderItems() {
+            noItemsText.classList.add('hidden');
+            // Clear current list except for hidden items
+            const currentItems = inventoryList.querySelectorAll('.item-card');
+            currentItems.forEach(el => el.remove());
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "item-card bg-white/80 p-3 rounded-2xl shadow-sm border border-[#E0E0E0] flex flex-col items-center gap-1 w-20";
+                div.innerHTML = `<i class="fas ${item.icon} text-[#5D4037]"></i><span class="text-[9px] font-black text-[#5D4037]">${item.name}</span>`;
+                inventoryList.appendChild(div);
+            });
+        }
+
+        // --- TTS and Scream Logic ---
+        async function playScreamSound() {
+            if (isPlayingSound) return;
+            isPlayingSound = true;
+
+            // UI feedback
+            loadingSpinner.classList.remove('hidden');
+            screamBtn.disabled = true;
+            screamBtn.classList.replace('bg-[#FF5252]', 'bg-gray-400');
+            screamBtnText.innerText = 'Screaming...';
+            screamBtnIcon.className = 'fas fa-spinner fa-spin text-white';
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ 
+                            parts: [{ text: "Say in a very loud, long, and energetic scream: AAAAAAAAAAAAAAAAAAAAAAAHHHHHHHHHHHHHHHHHHH!!!!!!!!" }] 
+                        }],
+                        generationConfig: { 
+                            responseModalities: ["AUDIO"],
+                            speechConfig: { 
+                                voiceConfig: { 
+                                    prebuiltVoiceConfig: { voiceName: "Puck" }
+                                } 
+                            } 
+                        }
+                    })
+                });
+
+                const result = await response.json();
+                const audioData = result.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+
+                if (audioData) {
+                    const audioBytes = Uint8Array.from(atob(audioData), c => c.charCodeAt(0));
+                    const wavData = createWavFile(audioBytes.buffer, 24000);
+                    const blob = new Blob([wavData], { type: 'audio/wav' });
+                    const url = URL.createObjectURL(blob);
+                    const audio = new Audio(url);
+                    
+                    // Visual activation
+                    screamBubble.classList.remove('hidden');
+                    marmotMouth.classList.remove('hidden');
+                    marmotContainer.classList.add('animate-scream-bounce');
+                    marmotContainer.style.transform = "scale(0.9, 1.2) translateY(-20px)";
+
+                    audio.onended = () => {
+                        resetScreamUI();
+                    };
+                    
+                    await audio.play();
+                }
+            } catch (error) {
+                console.error("TTS Error:", error);
+                resetScreamUI();
+            }
+        }
+
+        function resetScreamUI() {
+            isPlayingSound = false;
+            loadingSpinner.classList.add('hidden');
+            screamBubble.classList.add('hidden');
+            marmotMouth.classList.add('hidden');
+            marmotContainer.classList.remove('animate-scream-bounce');
+            marmotContainer.style.transform = "scale(1, 1) translateY(0)";
+            
+            screamBtn.disabled = false;
+            screamBtn.classList.replace('bg-gray-400', 'bg-[#FF5252]');
+            screamBtnText.innerText = 'SCREAM';
+            screamBtnIcon.className = 'fas fa-volume-up text-white';
+        }
+
+        function handleScream() {
+            if (steps >= targetSteps) {
+                actionText.innerText = "「アアアアアーーー！！」高原に響き渡る叫び！";
+                playScreamSound();
+            } else {
+                actionText.innerText = "まだ周囲を警戒しているようです。";
+            }
+        }
+
+        // Helper to create WAV from PCM
+        function createWavFile(pcmData, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcmData.byteLength);
+            const view = new DataView(buffer);
+            const writeString = (offset, string) => {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            };
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + pcmData.byteLength, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, pcmData.byteLength, true);
+            const pcmView = new Uint8Array(pcmData);
+            const wavView = new Uint8Array(buffer, 44);
+            wavView.set(pcmView);
+            return buffer;
+        }
+
+        // Marmot Click event
+        marmotContainer.addEventListener('click', handleScream);
+
+        // Initial UI State
+        updateUI();
+    </script>
+</body>
+</html>
